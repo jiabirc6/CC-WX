@@ -1,0 +1,22 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+*.log
+.env
+.env.*
+
+# Android / Gradle build & signing secrets
+mobile-app/android/build/
+mobile-app/android/app/build/
+mobile-app/android/.gradle/
+mobile-app/android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
