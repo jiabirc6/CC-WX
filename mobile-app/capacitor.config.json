@@ -1,6 +1,6 @@
 {
   "appId": "xyz.jiabir.wechatviewer",
-  "appName": "微信记录",
+  "appName": "Wisp",
   "webDir": "dist",
   "server": {
     "androidScheme": "http",

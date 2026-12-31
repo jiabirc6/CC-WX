@@ -69,9 +69,14 @@ export default function LoginView({ notice = '', onLoggedIn }) {
       <div className="login-glow" aria-hidden="true" />
       <div className="login-wrap">
         <div className="login-brand">
-          <div className="login-logo">微</div>
-          <h1 className="login-title">微信记录</h1>
-          <p className="login-subtitle">连接你的私人归档服务器</p>
+          <img
+            src="./wisp-icon.png"
+            alt="Wisp"
+            className="login-logo"
+            style={{ objectFit: 'cover', padding: 0, overflow: 'hidden' }}
+          />
+          <h1 className="login-title">Wisp</h1>
+          <p className="login-subtitle">连接你的私人记忆与语音归档服务器</p>
         </div>
 
         <form className="login-card" onSubmit={handleSubmit}>

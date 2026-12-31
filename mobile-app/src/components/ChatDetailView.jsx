@@ -13,6 +13,7 @@ import {
   MapPin,
   MoreHorizontal,
   Play,
+  RefreshCw,
   Search,
   ShieldCheck,
   Star,
@@ -68,6 +69,8 @@ export default function ChatDetailView({
   jumpTarget,
   isPinned,
   favorites,
+  asrEnabled = false,
+  asrLang = 'zh',
   onBack,
   onTogglePin,
   onHideChat,
@@ -85,6 +88,62 @@ export default function ChatDetailView({
   const audioRef = useRef(null);
   const [playingVoiceId, setPlayingVoiceId] = useState(0);
   const [voiceSpeed, setVoiceSpeed] = useState(1);
+
+  // 微信语音气泡本地转文字（TinyASR）
+  const [voiceTexts, setVoiceTexts] = useState({}); // msgId -> { text, loading, error, elapsed_ms }
+  const fetchedCacheIdsRef = useRef(new Set());
+
+  useEffect(() => {
+    setVoiceTexts({});
+    fetchedCacheIdsRef.current = new Set();
+  }, [chat?.wxid]);
+
+  useEffect(() => {
+    if (!asrEnabled || !messages.length) return;
+    const voiceIds = messages
+      .filter((m) => m.msg_type === 34 && !fetchedCacheIdsRef.current.has(m.id))
+      .map((m) => m.id);
+    if (!voiceIds.length) return;
+    voiceIds.forEach((id) => fetchedCacheIdsRef.current.add(id));
+    api
+      .voiceTranscriptCache(voiceIds)
+      .then((res) => {
+        const items = res?.items || {};
+        const keys = Object.keys(items);
+        if (!keys.length) return;
+        setVoiceTexts((prev) => {
+          const next = { ...prev };
+          for (const k of keys) {
+            next[Number(k)] = { text: items[k].text, loading: false, error: '', elapsed_ms: items[k].elapsed_ms };
+          }
+          return next;
+        });
+      })
+      .catch(() => {});
+  }, [asrEnabled, messages]);
+
+  const handleTranscribeVoice = useCallback(
+    async (msgId, force = false) => {
+      setVoiceTexts((prev) => ({
+        ...prev,
+        [msgId]: { ...(prev[msgId] || {}), loading: true, error: '' },
+      }));
+      try {
+        const res = await api.transcribeVoice(msgId, { lang: asrLang, force: force ? 1 : 0 });
+        setVoiceTexts((prev) => ({
+          ...prev,
+          [msgId]: { text: res.text || '', loading: false, error: '', elapsed_ms: res.elapsed_ms || 0 },
+        }));
+      } catch (e) {
+        setVoiceTexts((prev) => ({
+          ...prev,
+          [msgId]: { ...(prev[msgId] || {}), loading: false, error: e.message || '转写失败' },
+        }));
+        onToast(`语音转文字失败：${e.message}`);
+      }
+    },
+    [asrLang, onToast]
+  );
 
   // 图片灯箱 & 视频播放
   const [lightboxIdx, setLightboxIdx] = useState(-1);
@@ -451,18 +510,57 @@ export default function ChatDetailView({
       const sec = Math.max(1, Math.round(dur / 1000));
       const widthPx = Math.min(210, 74 + sec * 3.5);
       const playing = playingVoiceId === m.id;
+      const vt = voiceTexts[m.id];
       return (
-        <div
-          className={`bubble voice-bubble ${playing ? 'playing' : ''}`}
-          style={{ width: widthPx }}
-          onClick={() => playVoice(m.id)}
-        >
-          <span className="voice-waves">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span style={{ fontSize: 13.5 }}>{fmtDuration(dur)}</span>
+        <div className="voice-msg-col">
+          <div className="voice-msg-row">
+            <div
+              className={`bubble voice-bubble ${playing ? 'playing' : ''}`}
+              style={{ width: widthPx }}
+              onClick={() => playVoice(m.id)}
+            >
+              <span className="voice-waves">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span style={{ fontSize: 13.5 }}>{fmtDuration(dur)}</span>
+            </div>
+            {asrEnabled && (
+              <button
+                type="button"
+                className={`voice-asr-btn ${vt?.text ? 'done' : ''}`}
+                disabled={Boolean(vt?.loading)}
+                title={vt?.text ? '重新转文字' : '本地 TinyASR 转文字'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleTranscribeVoice(m.id, Boolean(vt?.text));
+                }}
+              >
+                {vt?.loading ? <RefreshCw size={12} className="spin" /> : '文'}
+              </button>
+            )}
+          </div>
+          {asrEnabled && (vt?.text || vt?.loading || vt?.error) && (
+            <div
+              className="voice-transcript-card"
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (vt?.text) {
+                  const ok = await copyText(vt.text);
+                  onToast(ok ? '已复制语音文字' : '复制失败');
+                }
+              }}
+            >
+              {vt.loading ? (
+                <span style={{ color: 'var(--ink-3)' }}>本地 TinyASR 识别中...</span>
+              ) : vt.error ? (
+                <span style={{ color: 'var(--danger)' }}>{vt.error}</span>
+              ) : (
+                <span>{vt.text}</span>
+              )}
+            </div>
+          )}
         </div>
       );
     }

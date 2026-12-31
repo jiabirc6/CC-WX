@@ -675,6 +675,77 @@ export const api = {
     return apiFetch(`/api/moments?${qs.toString()}`, { timeoutMs: 15000 });
   },
   momentsAuthors: () => apiFetch('/api/moments/authors', { timeoutMs: 10000 }),
+
+  // v2.1.0: TinyASR 本地语音识别 & 录音采集分析
+  asrStatus: () => apiFetch('/api/asr/status', { timeoutMs: 8000 }),
+  setAsrConfig: (patch) =>
+    apiFetch('/api/asr/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+      timeoutMs: 10000,
+    }),
+  voiceTranscriptCache: (msgIds = []) =>
+    apiFetch('/api/asr/voice/batch-cache', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ msg_ids: msgIds }),
+      timeoutMs: 10000,
+    }),
+  transcribeVoice: (msgId, { lang = '', force = 0 } = {}) => {
+    const qs = new URLSearchParams();
+    if (lang) qs.set('lang', lang);
+    if (force) qs.set('force', '1');
+    const q = qs.toString();
+    return apiFetch(`/api/asr/voice/${msgId}${q ? `?${q}` : ''}`, {
+      method: 'POST',
+      timeoutMs: 90000,
+    });
+  },
+  recorderList: ({ q = '', category = '', limit = 50, offset = 0 } = {}) => {
+    const qs = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (q) qs.set('q', q);
+    if (category) qs.set('category', category);
+    return apiFetch(`/api/recorder/list?${qs.toString()}`, { timeoutMs: 15000 });
+  },
+  recorderDetail: (id) => apiFetch(`/api/recorder/${encodeURIComponent(id)}`, { timeoutMs: 15000 }),
+  recorderUploadFile: (file, { title = '', category = 'meeting', lang = 'zh', autoAnalyze = 1 } = {}) => {
+    const fd = new FormData();
+    fd.append('file', file, file.name || `audio_${Date.now()}.m4a`);
+    fd.append('title', title);
+    fd.append('category', category);
+    fd.append('lang', lang);
+    fd.append('duration_sec', '0');
+    fd.append('auto_analyze', autoAnalyze ? '1' : '0');
+    return apiFetch('/api/recorder/upload', {
+      method: 'POST',
+      body: fd,
+      timeoutMs: 180000,
+    });
+  },
+  recorderAnalyze: (id, body = {}) =>
+    apiFetch(`/api/recorder/${encodeURIComponent(id)}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      timeoutMs: 120000,
+    }),
+  recorderUpdate: (id, patch) =>
+    apiFetch(`/api/recorder/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+      timeoutMs: 15000,
+    }),
+  recorderDelete: (id) =>
+    apiFetch(`/api/recorder/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      timeoutMs: 15000,
+    }),
+  recorderExportObsidian: (id, redact = 1) =>
+    apiFetch(`/api/recorder/${encodeURIComponent(id)}/export-obsidian?redact=${redact ? 1 : 0}`, {
+      timeoutMs: 15000,
+    }),
 };
 
 export function momentMediaUrl(m, full = false) {

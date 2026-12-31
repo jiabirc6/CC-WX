@@ -2,7 +2,7 @@ import { registerPlugin } from '@capacitor/core';
 import { isNativeApp } from './api';
 
 // 每次发布前端热更新时递增（publish-ota.sh 会自动更新此值）
-export const BUILT_WEB_VERSION = '2.0.0';
+export const BUILT_WEB_VERSION = '2.1.0';
 export const BUILT_APP_VERSION = '1.3.0';
 export const BUILT_APP_CODE = 2;
 

@@ -14,6 +14,7 @@ import {
   KeyRound,
   Laptop,
   LogOut,
+  Mic,
   Moon,
   Plug,
   RefreshCw,
@@ -60,6 +61,8 @@ export default function MeTab({
   onSetAiConfigOpen,
   aiCfg,
   onAiCfgUpdated,
+  asrCfg,
+  onAsrCfgUpdated,
   onChangeTheme,
   onStartSync,
   onCancelSync,
@@ -85,6 +88,37 @@ export default function MeTab({
   const [showPwdInput, setShowPwdInput] = useState(false);
   const [savingPwd, setSavingPwd] = useState(false);
   const [showMcp, setShowMcp] = useState(false);
+  const [showAsrPanel, setShowAsrPanel] = useState(false);
+  const [asrSaving, setAsrSaving] = useState(false);
+
+  const handleToggleAsr = async () => {
+    if (asrSaving) return;
+    const next = !asrCfg?.enabled;
+    setAsrSaving(true);
+    try {
+      const res = await api.setAsrConfig({ enabled: next });
+      onAsrCfgUpdated?.(res);
+      onToast(next ? '已开启录音采集与语音转文字（TinyASR）' : '已关闭并释放服务器语音模型内存');
+    } catch (e) {
+      onToast(`切换失败：${e.message}`);
+    } finally {
+      setAsrSaving(false);
+    }
+  };
+
+  const handleChangeAsrLang = async (langCode) => {
+    if (asrSaving) return;
+    setAsrSaving(true);
+    try {
+      const res = await api.setAsrConfig({ lang: langCode });
+      onAsrCfgUpdated?.(res);
+      onToast('默认识别语种已更新');
+    } catch (e) {
+      onToast(`设置失败：${e.message}`);
+    } finally {
+      setAsrSaving(false);
+    }
+  };
 
   // AI 模型配置状态
   const [aiBaseUrl, setAiBaseUrl] = useState(aiCfg?.base_url || 'http://127.0.0.1:8000/v1');
@@ -665,6 +699,62 @@ export default function MeTab({
             </span>
             <ChevronRight size={17} color="var(--ink-3)" />
           </div>
+          <div className="wx-cell" onClick={() => setShowAsrPanel((v) => !v)}>
+            <span className="wx-cell-icon tone-green"><Mic size={16} /></span>
+            <span className="wx-cell-title">录音采集与语音转文字</span>
+            <span
+              className="wx-cell-value"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleToggleAsr();
+              }}
+            >
+              <button
+                type="button"
+                className={`wx-switch ${asrCfg?.enabled ? 'on' : ''}`}
+                disabled={asrSaving}
+                aria-label="切换 TinyASR 语音功能开关"
+              />
+            </span>
+          </div>
+          {showAsrPanel && (
+            <div style={{ padding: '12px 16px', background: 'var(--bg-subtle)', fontSize: 12.5, lineHeight: 1.65 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ color: 'var(--ink-2)' }}>
+                  本地 TinyASR 引擎：
+                  <strong style={{ color: asrCfg?.engine_ready ? 'var(--accent)' : 'var(--danger)' }}>
+                    {asrCfg?.engine_ready ? '飞牛 NAS 已就绪' : '未就绪'}
+                  </strong>
+                </span>
+                <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
+                  录音 {asrCfg?.recordings_count || 0} · 语音缓存 {asrCfg?.transcripts_count || 0}
+                </span>
+              </div>
+              <div style={{ color: 'var(--ink-2)', marginBottom: 8 }}>
+                开启后：①「发现 → 录音采集与纪要」可用（支持息屏录音 + AI 摘要待办）；② 聊天记录语音气泡旁显示「转文字」。关闭即释放服务器模型内存。
+              </div>
+              <div className="ai-sublabel">默认识别语种</div>
+              <div className="seg-control" style={{ marginTop: 4 }}>
+                {(asrCfg?.available_langs || [
+                  { code: 'zh', label: '普通话', available: true },
+                  { code: 'yue', label: '粤语', available: true },
+                  { code: 'en', label: 'English', available: true },
+                ])
+                  .filter((l) => l.available && l.code !== 'zh-hant')
+                  .map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      className={`seg-btn ${(asrCfg?.lang || 'zh') === l.code ? 'active' : ''}`}
+                      disabled={asrSaving}
+                      onClick={() => handleChangeAsrLang(l.code)}
+                    >
+                      {l.code === 'zh' ? '普通话' : l.label}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
           <div className="wx-cell" onClick={() => setShowMcp((v) => !v)}>
             <span className="wx-cell-icon tone-teal"><Plug size={15} /></span>
             <span className="wx-cell-title">只读 MCP 接入（T3 / Claude）</span>
@@ -951,24 +1041,19 @@ export default function MeTab({
           </header>
           <div className="wx-body">
             <div className="hero-card" style={{ textAlign: 'center', padding: '26px 16px 20px' }}>
-              <div
+              <img
+                src="./wisp-icon.png"
+                alt="Wisp"
                 style={{
                   width: 68,
                   height: 68,
-                  borderRadius: 16,
-                  background: '#07C160',
-                  color: '#fff',
+                  borderRadius: 18,
                   margin: '0 auto 12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 30,
-                  fontWeight: 700,
+                  display: 'block',
+                  boxShadow: '0 8px 20px rgba(7,193,96,0.22)',
                 }}
-              >
-                微
-              </div>
-              <div style={{ fontSize: 19, fontWeight: 600 }}>微信记录</div>
+              />
+              <div style={{ fontSize: 19, fontWeight: 600 }}>Wisp</div>
               <div style={{ fontSize: 13, color: 'var(--wx-text-2)', marginTop: 4 }}>
                 当前界面版本 v{BUILT_WEB_VERSION}
                 {localInfo?.isCustomBundle ? '（热更新包）' : '（内置版）'}

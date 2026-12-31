@@ -46,6 +46,7 @@ export default function App() {
   const [statusInfo, setStatusInfo] = useState(null);
   const [syncInfo, setSyncInfo] = useState(null);
   const [aiCfg, setAiCfg] = useState(null);
+  const [asrCfg, setAsrCfg] = useState(null);
   const [netCfg, setNetCfg] = useState(() => getNetworkConfig());
   const [prefs, setPrefs] = useState({ pinned: [], favorites: [], theme: 'system' });
 
@@ -89,12 +90,13 @@ export default function App() {
     setChatsError('');
     try {
       await ensureBestRoute(true);
-      const [chatRows, st, pf, sy, ac] = await Promise.all([
+      const [chatRows, st, pf, sy, ac, asr] = await Promise.all([
         api.chats('', 500),
         api.status().catch(() => null),
         api.getPrefs().catch(() => null),
         api.syncStatus().catch(() => null),
         api.aiConfig().catch(() => null),
+        api.asrStatus().catch(() => null),
       ]);
       if (Array.isArray(chatRows)) {
         setChats(chatRows);
@@ -108,6 +110,7 @@ export default function App() {
       if (pf) setPrefs((prev) => ({ ...prev, ...pf }));
       if (sy) setSyncInfo(sy);
       if (ac) setAiCfg(ac);
+      if (asr) setAsrCfg(asr);
     } catch (e) {
       setChatsError(e.message || '无法连接飞牛 NAS');
     } finally {
@@ -419,6 +422,7 @@ export default function App() {
           onSetSubPage={setDiscoverSubPage}
           chats={chats}
           aiCfg={aiCfg}
+          asrCfg={asrCfg}
           favorites={prefs.favorites}
           onRemoveFavorite={handleRemoveFavorite}
           onJumpToMessage={(wxid, name, target) => openChatByWxid(wxid, name, target)}
@@ -441,6 +445,8 @@ export default function App() {
           onSetAiConfigOpen={setAiConfigOpen}
           aiCfg={aiCfg}
           onAiCfgUpdated={setAiCfg}
+          asrCfg={asrCfg}
+          onAsrCfgUpdated={setAsrCfg}
           onChangeTheme={handleChangeTheme}
           onStartSync={handleStartSync}
           onCancelSync={handleCancelSync}
@@ -491,6 +497,8 @@ export default function App() {
           jumpTarget={jumpTarget}
           isPinned={(prefs.pinned || []).includes(activeChat.wxid)}
           favorites={prefs.favorites}
+          asrEnabled={Boolean(asrCfg?.enabled)}
+          asrLang={asrCfg?.lang || 'zh'}
           onBack={() => {
             setActiveChat(null);
             setJumpTarget(null);

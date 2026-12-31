@@ -8,6 +8,7 @@ import {
   EyeOff,
   Heart,
   Layers,
+  Mic,
   Search,
   Sparkles,
   Star,
@@ -23,6 +24,7 @@ import {
   AiSelfMirrorPage,
 } from './AiViews';
 import MomentsView from './MomentsView';
+import RecorderView from './RecorderView';
 
 function highlightText(text, kw) {
   if (!kw || !text) return text;
@@ -42,6 +44,7 @@ export default function DiscoverTab({
   onSetSubPage,
   chats,
   aiCfg,
+  asrCfg,
   favorites,
   onRemoveFavorite,
   onJumpToMessage,
@@ -157,6 +160,14 @@ export default function DiscoverTab({
 
         <div className="ai-section-label">AI 智能实验室</div>
         <div className="wx-group" style={{ marginTop: 6 }}>
+          {asrCfg?.enabled && (
+            <div className="wx-cell" onClick={() => setSubPage('recorder')}>
+              <span className="wx-cell-icon tone-green"><Mic size={16} /></span>
+              <span className="wx-cell-title">录音采集与纪要</span>
+              <span className="wx-cell-value">息屏录音 · TinyASR</span>
+              <ChevronRight size={17} color="var(--ink-3)" />
+            </div>
+          )}
           <div className="wx-cell" onClick={() => setSubPage('ai-ask')}>
             <span className="wx-cell-icon tone-purple"><Bot size={16} /></span>
             <span className="wx-cell-title">AI 问聊天记录</span>
@@ -212,6 +223,17 @@ export default function DiscoverTab({
       {/* 朋友圈历史相册 */}
       {subPage === 'moments' && (
         <MomentsView onBack={() => setSubPage('')} onToast={onToast} />
+      )}
+
+      {/* 录音采集与 AI 纪要 */}
+      {subPage === 'recorder' && (
+        <RecorderView
+          asrCfg={asrCfg}
+          aiCfg={aiCfg}
+          onBack={() => setSubPage('')}
+          onOpenAiConfig={onOpenAiConfig}
+          onToast={onToast}
+        />
       )}
 
       {/* AI 4 大深度能力子页 */}

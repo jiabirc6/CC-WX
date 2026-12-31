@@ -2706,3 +2706,344 @@ button, input {
   border-radius: 16px;
   background: var(--bg-subtle);
 }
+
+
+/* ==================== v2.1.0 TinyASR 语音转文字 & 录音采集分析 ==================== */
+.voice-msg-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.msg-row.self .voice-msg-col {
+  align-items: flex-end;
+}
+
+.voice-msg-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.msg-row.self .voice-msg-row {
+  flex-direction: row-reverse;
+}
+
+.voice-asr-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 120ms ease, background 150ms ease, color 150ms ease;
+}
+
+.voice-asr-btn:active {
+  transform: scale(0.92);
+}
+
+.voice-asr-btn.done {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.voice-transcript-card {
+  max-width: min(260px, 72vw);
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--glass-heavy);
+  border: 0.5px solid var(--glass-border);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: break-word;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+/* 录音采集控制台 */
+.rec-console {
+  text-align: center;
+}
+
+.rec-meter-box {
+  padding: 12px 8px 16px;
+}
+
+.rec-timer {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.rec-timer.live {
+  color: var(--danger);
+}
+
+.rec-bars {
+  height: 40px;
+  margin: 10px auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 240px;
+}
+
+.rec-bars i {
+  display: block;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: height 140ms ease-out;
+}
+
+.rec-hint {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  min-height: 18px;
+}
+
+.rec-big-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #07c160, #00a870);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(7, 193, 96, 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.rec-big-btn:active {
+  transform: scale(0.94);
+}
+
+.rec-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.rec-sub-btn {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 0.5px solid var(--glass-border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.rec-sub-btn.danger {
+  color: var(--danger);
+}
+
+.rec-stop-btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(250, 81, 81, 0.3);
+}
+
+.rec-list-card {
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.rec-list-card:active {
+  transform: scale(0.99);
+}
+
+.rec-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 6px;
+}
+
+.rec-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rec-list-preview {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rec-analysis-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rec-sec-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rec-summary-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.rec-bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.rec-bullet-list li + li {
+  margin-top: 4px;
+}
+
+.rec-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rec-todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  cursor: pointer;
+}
+
+.rec-todo-item.done .rec-todo-text {
+  text-decoration: line-through;
+  color: var(--ink-3);
+}
+
+.rec-todo-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rec-todo-check.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.rec-todo-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.rec-todo-sub {
+  display: flex;
+  gap: 10px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.rec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rec-chip {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rec-chip.tone-person {
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+}
+
+.rec-chip.tone-date {
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+}
+
+.rec-transcript-box {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  max-height: 360px;
+  overflow-y: auto;
+}
